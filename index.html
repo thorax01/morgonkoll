@@ -200,8 +200,16 @@
   function hamtaLinje(L, i) {
     var stor = fetch("https://deviations.integration.sl.se/v1/messages?future=false&transport_mode=METRO&line=" + L.linje)
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
-    var avg = fetch("https://transport.integration.sl.se/v1/sites/" + L.station + "/departures?transport=METRO&line=" + L.linje + "&forecast=60")
-      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
+    // SL:s API svarar ibland med en tom lista fast tågen går; fråga då igen några gånger.
+    function hamtaAvg(forsok) {
+      return fetch("https://transport.integration.sl.se/v1/sites/" + L.station + "/departures?transport=METRO&line=" + L.linje + "&forecast=60&f=" + Date.now())
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (d) {
+          if ((d.departures || []).length || forsok >= 3) return d;
+          return new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return hamtaAvg(forsok + 1); });
+        });
+    }
+    var avg = hamtaAvg(1);
 
     return Promise.all([stor, avg]).then(function (res) {
       var nu = Date.now();
@@ -248,6 +256,8 @@
       $("t-msg-" + i).innerHTML = html;
 
       // Tåg som vänder tidigare (t.ex. linje 18 till Alvik) visar slutstationen i stället för klockslag.
+      // Fick vi ändå inga avgångar behålls de förra, så att ett tillfälligt tomt svar inte syns.
+      if (!avgangar.length && $("t-deps-" + i).querySelector(".dep")) return;
       $("t-deps-" + i).innerHTML = avgangar.slice(0, 3).map(function (a) {
         var tid = new Date(a.expected || a.scheduled);
         var sen = a.scheduled && a.expected ? Math.round((Date.parse(a.expected) - Date.parse(a.scheduled)) / 60000) : 0;
