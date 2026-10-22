@@ -3,7 +3,7 @@
 // utan uppkoppling används den sparade kopian. Väder- och SL-data cachas inte,
 // de ska alltid vara färska.
 
-var CACHE = "morgonkoll-v1";
+var CACHE = "morgonkoll-v2";
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -24,7 +24,9 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   if (!e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
-    fetch(e.request).then(function (resp) {
+    // "no-cache": fråga alltid servern om det finns en ny version (GitHub Pages
+    // låter annars webbläsaren använda en gammal kopia i upp till 10 minuter).
+    fetch(e.request, { cache: "no-cache" }).then(function (resp) {
       if (resp.ok) {
         var copy = resp.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
