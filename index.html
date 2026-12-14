@@ -84,7 +84,6 @@
   .dep { flex: 1; text-align: center; background: var(--bg); border-radius: 12px; padding: 5px 4px; }
   .dep b { display: block; font-size: 1.35rem; }
   .dep span { font-size: 0.75rem; color: var(--muted); }
-  .dep small { display: block; font-size: 0.7rem; color: var(--muted); }
   .dep.late span { color: var(--yellow); font-weight: 600; }
   .dep.cancel b { text-decoration: line-through; color: var(--red); }
   #linjer { display: flex; flex-direction: column; gap: 10px; }
@@ -256,7 +255,6 @@
       }
       $("t-msg-" + i).innerHTML = html;
 
-      // Tåg som vänder tidigare (t.ex. linje 18 till Alvik) får slutstationen på en egen rad under klockslaget.
       // Fick vi ändå inga avgångar behålls de förra, så att ett tillfälligt tomt svar inte syns.
       if (!avgangar.length && $("t-deps-" + i).querySelector(".dep")) return;
       $("t-deps-" + i).innerHTML = avgangar.slice(0, 3).map(function (a) {
@@ -264,10 +262,7 @@
         var sen = a.scheduled && a.expected ? Math.round((Date.parse(a.expected) - Date.parse(a.scheduled)) / 60000) : 0;
         var cls = a.state === "CANCELLED" ? "dep cancel" : (sen >= SEN_MIN ? "dep late" : "dep");
         var under = a.state === "CANCELLED" ? "Inställd" : (sen >= SEN_MIN ? "+" + sen + " min" : hhmm(tid));
-        // SL skriver slutstationen med varierande versaler ("Mörby Centrum"), så jämför utan skiftläge.
-        var kortare = a.destination && a.destination.toLowerCase() !== L.slut.toLowerCase();
-        return '<div class="' + cls + '"><b>' + esc(a.display) + '</b><span>' + under + '</span>' +
-          (kortare ? '<small>till ' + esc(a.destination) + '</small>' : '') + '</div>';
+        return '<div class="' + cls + '"><b>' + esc(a.display) + '</b><span>' + under + '</span></div>';
       }).join("") || '<div class="info">Inga avgångar närmaste timmen</div>';
     }).catch(function () {
       var s = $("t-status-" + i);
