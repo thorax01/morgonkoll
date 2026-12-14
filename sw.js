@@ -3,7 +3,7 @@
 // utan uppkoppling används den sparade kopian. Väder- och SL-data cachas inte,
 // de ska alltid vara färska.
 
-var CACHE = "morgonkoll-v2";
+var CACHE = "morgonkoll-v3";
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
